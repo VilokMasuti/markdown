@@ -1,4 +1,5 @@
 "use client"
+import { CopyCheck, CopyIcon, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 
@@ -286,18 +287,19 @@ const getInlinedHtml = (root) => {
       <div className="mx-auto max-w-5xl">
         <header className="mb-16 flex items-center justify-between gap-6 px-1">
           <div className="min-w-0  flex">
-            <img className="h-10 w-ful"
+               <img className={`h-10 w-auto shrink-0 sm:block sm:h-10 `}
                 src="/whitelogo.gif"
                 alt='Logos'
 
                 aria-hidden="true" />
+
                 <div className=' flex-col'>
-  <h1 className="truncate text-sm font-semibold tracking-tight text-foreground sm:text-base">Markdown viewer</h1>
+  <h1 className="truncate hidden sm:block text-sm font-semibold tracking-tight text-foreground sm:text-base">Markdown viewer</h1>
             <p className="hidden text-xs text-muted-foreground sm:block">A focused reading space for technical documents</p>
                 </div>
 
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className={` flex shrink-0 items-center gap-2`}>
             <input
               ref={inputRef}
               type="file"
@@ -305,12 +307,12 @@ const getInlinedHtml = (root) => {
               className="sr-only"
               onChange={(event) => loadfile(event.target.files?.[0])}
             />
-            <button type="button" onClick={() => inputRef.current?.click()} className="group inline-flex h-10 items-center gap-2 rounded-md border border-border bg-transparent px-4 text-sm font-medium text-foreground transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer">
-              <span>Upload document</span>
+            <button type="button" onClick={() => inputRef.current?.click()} className={`group ${markdown ? " " : ""}  inline-flex h-10 items-center gap-2 rounded-md border  border-dashed bg-transparent px-2 text-sm font-medium text-foreground transition-[background-color,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer`}>
+              <span><Upload/></span>
             </button>
             {markdown && (
-              <button type="button" onClick={copyContent} className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-[background-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/90 hover:shadow-[0_10px_30px_rgba(0,0,0,0.4)]   active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <span>{copyState === 'copied' ? 'Copied' : 'Copy document'}</span>
+              <button type="button" onClick={copyContent} className="   inline-flex h-10 items-center gap-2  border  border-dashed bg-transparent px-2 text-sm font-medium text-foreground transition-[background-color,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ">
+                <span>{copyState === 'copied' ? <CopyCheck height={19} className=' '/> : <CopyIcon height={19}/>}</span>
               </button>
             )}
           </div>
