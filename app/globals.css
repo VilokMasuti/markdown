@@ -1,26 +1,118 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
+   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --font-sans: 'Inter', 'ui-sans-serif', 'system-ui', sans-serif;
+  --font-mono: 'JetBrains Mono', 'ui-monospace', 'SFMono-Regular', monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+
+:root {
+  color-scheme: dark;
+  --background: #08090a;
+  --foreground: #f7f8f8;
+  --card: #111214;
+  --card-foreground: #f7f8f8;
+  --primary: #ffffff;
+  --primary-foreground: #08090a;
+  --muted: #171717;
+  --muted-foreground: #a1a1a1;
+  --accent: #242424;
+  --accent-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.14);
+  --ring: #ffffff;
+  --destructive: #ff6b6b;
+}
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Hide scrollbar globally — sidebar-scroll re-enables its own */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    color-scheme: dark;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
+    body {
+    @apply bg-background text-foreground;
+;
+
+    letter-spacing: -0.014em;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    /* Subtle noise texture */
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+  }
+
+/* Vercel-style foundation: neutral surfaces, graphite type, and restrained structural contrast. */
+* { @apply border-border outline-ring/50; }
+html { min-width: 320px; }
+body { @apply bg-background text-foreground font-sans; }
+button, input { font: inherit; }
+
+.markdown-body { color: var(--foreground); font-size: 1rem; line-height: 1.72; letter-spacing: -0.005em; }
+.markdown-body > * { max-width: 65ch; }
+.markdown-body > table, .markdown-body > pre { max-width: none; }
+.markdown-body h1 { @apply mb-4 mt-0 text-3xl font-semibold tracking-tight text-balance; line-height: 1.2; }
+.markdown-body h2 { @apply mb-4 mt-10 text-xl font-semibold tracking-tight; line-height: 1.3; }
+.markdown-body h3 { @apply mb-3 mt-8 text-base font-semibold; }
+.markdown-body p { @apply my-5 text-pretty; }
+.markdown-body strong { @apply font-semibold text-foreground; }
+.markdown-body em { @apply text-muted-foreground; }
+.markdown-body del { @apply text-muted-foreground; }
+.markdown-body a { @apply text-foreground underline decoration-white/30 underline-offset-4 transition hover:decoration-white; }
+.markdown-body ul { @apply my-5 list-disc space-y-2 pl-6; }
+.markdown-body ol { @apply my-5 list-decimal space-y-2 pl-6; }
+.markdown-body li::marker { color: var(--muted-foreground); }
+
+/* A single accent edge gives quoted context hierarchy without turning it into a separate card. */
+.markdown-body blockquote { @apply my-6 border-l-2 border-primary/50 pl-5 text-muted-foreground; }
+.markdown-body blockquote p { @apply my-0; }
+.markdown-body code:not(pre code) { @apply rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-accent-foreground; }
+.markdown-body pre { @apply my-6 overflow-x-auto rounded-xl border border-white/10 bg-[#050505] px-5 py-4 shadow-[0_18px_50px_rgba(0,0,0,0.35)]; }
+.markdown-body pre code { @apply font-mono text-[0.82rem] leading-6; }
+/* Light row rules preserve scanability while avoiding the density of a spreadsheet grid. */
+.markdown-body table { @apply my-7 w-full border-collapse text-left text-sm; }
+.markdown-body thead { @apply border-b border-border; }
+.markdown-body th { @apply px-3 py-2 font-semibold text-foreground; }
+.markdown-body td { @apply border-b border-border/70 px-3 py-2.5 text-muted-foreground; }
+.markdown-body th:first-child, .markdown-body td:first-child { @apply pl-0; }
+.markdown-body th:last-child, .markdown-body td:last-child { @apply pr-0; }
+.markdown-body hr { @apply my-8 border-border; }
+.markdown-body img { @apply max-w-full rounded-lg; }
+
+/* Neutral syntax colors keep code readable in the Vercel-style monochrome system. */
+/* Notion-style multi-hue syntax highlighting, replaces the old grayscale set */
+.hljs-comment, .hljs-quote { color: #6b7280; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal { color: #f2777a; font-weight: 600; }
+.hljs-string, .hljs-attr, .hljs-template-variable { color: #8fd19e; }
+.hljs-title, .hljs-section, .hljs-name { color: #7dade0; font-weight: 600; }
+.hljs-number, .hljs-built_in { color: #c9a0f5; }
+
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
