@@ -191,26 +191,37 @@ const MarkDownRender = () => {
 
   // If this function didn't exist:  copy raw HTML with only Tailwind class names attached. It'd look perfect on site and completely unstyled the moment it's pasted into Word or docs
 
-const getInlinedHtml = (root) => {
-  const clone = root.cloneNode(true)
-  const originals = root.querySelectorAll('*')
-  const clones = clone.querySelectorAll('*')
+  const getInlinedHtml = (root) => {
+    const clone = root.cloneNode(true)
+    const originals = root.querySelectorAll('*')
+    const clones = clone.querySelectorAll('*')
 
-  clones.forEach((el, i) => {
-    const computed = window.getComputedStyle(originals[i])
-    const inline = CLIPBOARD_STYLE_PROPS
-      .map((prop) => {
-        const kebab = prop.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())
-        return `${kebab}: ${computed[prop]}`
-      })
-      .join('; ')
-    el.setAttribute('style', inline)
-  })
-
-  return clone.innerHTML
-}
+    clones.forEach((el, i) => {
+      const original = originals[i]
+      const computed = window.getComputedStyle(original)
 
 
+      const insideCodeBlock = original.closest('pre') !== null
+
+      const inline = CLIPBOARD_STYLE_PROPS
+        .map((prop) => {
+          const kebab = prop.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())
+          let value = computed[prop]
+
+          // Force paper-safe text color for regular prose, since we can't
+          // guarantee the destination has a dark background to sit on.
+          if (prop === 'color' && !insideCodeBlock) {
+            value = '#1a1a1a'
+          }
+
+          return `${kebab}: ${value}`
+        })
+        .join('; ')
+      el.setAttribute('style', inline)
+    })
+
+    return clone.innerHTML
+  }
 
 
 
@@ -287,16 +298,16 @@ const getInlinedHtml = (root) => {
       <div className="mx-auto max-w-5xl">
         <header className="mb-16 flex items-center justify-between gap-6 px-1">
           <div className="min-w-0  flex">
-               <img className={`h-10 w-auto shrink-0 sm:block sm:h-10 `}
-                src="/whitelogo.gif"
-                alt='Logos'
+            <img className={`h-10 w-auto shrink-0 sm:block sm:h-10 `}
+              src="/whitelogo.gif"
+              alt='Logos'
 
-                aria-hidden="true" />
+              aria-hidden="true" />
 
-                <div className=' flex-col'>
-  <h1 className="truncate hidden sm:block text-sm font-semibold tracking-tight text-foreground sm:text-base">Markdown viewer</h1>
-            <p className="hidden text-xs text-muted-foreground sm:block">A focused reading space for technical documents</p>
-                </div>
+            <div className=' flex-col'>
+              <h1 className="truncate hidden sm:block text-sm font-semibold tracking-tight text-foreground sm:text-base">Markdown viewer</h1>
+              <p className="hidden text-xs text-muted-foreground sm:block">A focused reading space for technical documents</p>
+            </div>
 
           </div>
           <div className={` flex shrink-0 items-center gap-2`}>
@@ -308,16 +319,16 @@ const getInlinedHtml = (root) => {
               onChange={(event) => loadfile(event.target.files?.[0])}
             />
             <button type="button" onClick={() => inputRef.current?.click()} className={`group ${markdown ? " " : ""}  inline-flex h-10 items-center gap-2 rounded-md border  border-dashed bg-transparent px-2 text-sm font-medium text-foreground transition-[background-color,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer`}>
-              <span><Upload/></span>
+              <span><Upload /></span>
             </button>
             {markdown && (
               <button type="button" onClick={copyContent} className="   inline-flex h-10 items-center gap-2  border  border-dashed bg-transparent px-2 text-sm font-medium text-foreground transition-[background-color,transform] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ">
-                <span>{copyState === 'copied' ? <CopyCheck height={19} className=' '/> : <CopyIcon height={19}/>}</span>
+                <span>{copyState === 'copied' ? <CopyCheck height={19} className=' ' /> : <CopyIcon height={19} />}</span>
               </button>
             )}
           </div>
         </header>
-  <div className="min-h-7 px-1 pt-3 text-xs" aria-live="polite" role="status">
+        <div className="min-h-7 px-1 pt-3 text-xs" aria-live="polite" role="status">
           {isDragging && markdown && <span className="text-muted-foreground">Drop to replace the current document</span>}
           {message && !isDragging && <span className=" font-mono  mx-auto text-xs text-neutral-500">{message}</span>}
           {error && <span className="text-destructive">{error}</span>}
@@ -355,10 +366,10 @@ const getInlinedHtml = (root) => {
             >
               <div className="mb-8 flex size-16 items-center justify-center ">
                 <img className="h-full w-ful"
-                src="/logos.gif"
-                alt='Logo'
+                  src="/logos.gif"
+                  alt='Logo'
 
-                aria-hidden="true" />
+                  aria-hidden="true" />
               </div>
               <div>
                 <p className="text-base font-medium tracking-[-0.01em]  font-sans">Drop a Markdown file here</p>

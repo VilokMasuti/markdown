@@ -1,7 +1,16 @@
 @import "tailwindcss";
 
+/*
+   1. THEME TOKEN MAPPING
+   Tailwind v4's @theme block maps our CSS custom properties
+   (defined below in :root) to actual Tailwind utility classes.
+   Without this, classes like `bg-background` or `text-foreground`
+   wouldn't know what color to resolve to — this is the bridge
+   between "our design tokens" and "Tailwind's class system."
+    */
+
 @theme inline {
-   --color-background: var(--background);
+  --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -19,8 +28,19 @@
 }
 
 
+
+/*
+   2. COLOR TOKENS (design system source of truth)
+   Every color in the app should trace back to one of these
+   variables — nothing should be a one-off hardcoded hex value
+   elsewhere. This is what makes a theme change (e.g. swapping
+   the accent color) a one-line edit instead of a find-and-replace.
+   Deliberately near-black / near-white rather than pure #000/#fff —
+   pure black-on-white has harsher contrast than is comfortable
+   for long-form reading.
+   */
 :root {
-  color-scheme: dark;
+  color-scheme: dark; /* tells the browser's own UI (scrollbars, form controls) to render in dark mode too */
   --background: #08090a;
   --foreground: #f7f8f8;
   --card: #111214;
@@ -31,84 +51,167 @@
   --muted-foreground: #a1a1a1;
   --accent: #242424;
   --accent-foreground: #ffffff;
-  --border: rgba(255, 255, 255, 0.14);
-  --ring: #ffffff;
+  --border: rgba(255, 255, 255, 0.14); /* low-opacity white instead of solid gray — scales naturally against any dark surface behind it */
+  --ring: #ffffff; /* focus ring color, kept high-contrast for accessibility */
   --destructive: #ff6b6b;
 }
-  html {
-    scroll-behavior: smooth;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    /* Hide scrollbar globally — sidebar-scroll re-enables its own */
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    color-scheme: dark;
-  }
 
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar {
-    display: none;
-  }
-    body {
-    @apply bg-background text-foreground;
-;
 
-    letter-spacing: -0.014em;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    /* Subtle noise texture */
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
-  }
 
-/* Vercel-style foundation: neutral surfaces, graphite type, and restrained structural contrast. */
-* { @apply border-border outline-ring/50; }
-html { min-width: 320px; }
+
+/*
+   3. BASE DOCUMENT SETUP
+   Global browser-level behavior — not component styling.
+ */
+html {
+  scroll-behavior: smooth; /* anchor-link jumps animate instead of snapping instantly */
+  -webkit-font-smoothing: antialiased; /* thinner, crisper text rendering on WebKit/Chromium */
+  -moz-osx-font-smoothing: grayscale; /* same intent, Firefox/macOS equivalent */
+  text-rendering: optimizeLegibility; /* enables kerning/ligatures for cleaner text at small sizes */
+  /* Hide the browser's default scrollbar globally — a custom scroll
+     area can re-enable its own scrollbar if one is ever needed. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  color-scheme: dark;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome/Safari need this separately — scrollbar-width above is Firefox-only */
+}
+
+
+
+
+
+
+body {
+  @apply bg-background text-foreground;
+  letter-spacing: -0.014em; /* slightly tighter tracking reads as more "designed," less like browser defaults */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  /* Subtle noise texture: a tiny inline SVG fractal-noise filter at 2.5%
+     opacity, tiled across the background. Breaks up an otherwise flat,
+     banding-prone dark surface — a common trick in premium dark UIs
+     (Vercel, Linear) to avoid a "flat digital" look. */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+}
+
+
+
+
+
+
+
+/*
+   4. GLOBAL RESETS
+   Small, app-wide defaults that would otherwise need to be
+   repeated on every component.
+   */
+* { @apply border-border outline-ring/50; } /* every element's default border/outline color, so `border` alone (no color class) still looks intentional */
+html { min-width: 320px; } /* floor width — prevents the layout from trying to render below the smallest realistic phone viewport */
 body { @apply bg-background text-foreground font-sans; }
-button, input { font: inherit; }
+button, input { font: inherit; } /* form controls don't inherit font styles by default in most browsers — this forces them to match the rest of the page */
 
-.markdown-body { color: var(--foreground); font-size: 1rem; line-height: 1.72; letter-spacing: -0.005em; }
-.markdown-body > * { max-width: 65ch; }
-.markdown-body > table, .markdown-body > pre { max-width: none; }
+
+
+
+
+
+/*
+   5. MARKDOWN TYPOGRAPHY SYSTEM
+   Everything under `.markdown-body` styles the actual rendered
+   Markdown content — this is the most content-facing, most
+   "product decision"-heavy part of the file. Each rule answers:
+   "what should this specific Markdown element look like?"
+   */
+
+.markdown-body { color: var(--foreground); font-size: 1rem; line-height: 1.72; letter-spacing: -0.005em; } /* 1.72 line-height is deliberately generous — dense technical docs need more breathing room than marketing copy */
+.markdown-body > * { max-width: 65ch; } /* caps line length at ~65 characters — the readable range for body text, regardless of viewport width */
+.markdown-body > table, .markdown-body > pre { max-width: none; } /* tables/code blocks are exempted — they need to use full width for columns/long lines, not capped like prose */
 .markdown-body h1 { @apply mb-4 mt-0 text-3xl font-semibold tracking-tight text-balance; line-height: 1.2; }
 .markdown-body h2 { @apply mb-4 mt-10 text-xl font-semibold tracking-tight; line-height: 1.3; }
 .markdown-body h3 { @apply mb-3 mt-8 text-base font-semibold; }
-.markdown-body p { @apply my-5 text-pretty; }
+.markdown-body p { @apply my-5 text-pretty; } /* text-pretty avoids orphaned single words on the last line of a paragraph */
 .markdown-body strong { @apply font-semibold text-foreground; }
-.markdown-body em { @apply text-muted-foreground; }
-.markdown-body del { @apply text-muted-foreground; }
-.markdown-body a { @apply text-foreground underline decoration-white/30 underline-offset-4 transition hover:decoration-white; }
+.markdown-body em { @apply text-muted-foreground; } /* italics get a dimmer color, not just a style change — mirrors how they're used semantically (asides, less emphasis) */
+.markdown-body del { @apply text-muted-foreground; } /* strikethrough text dimmed the same way — visually signals "no longer relevant" */
+.markdown-body a { @apply text-foreground underline decoration-white/30 underline-offset-4 transition hover:decoration-white; } /* underline starts faint, brightens on hover — subtler than the browser's default blue-link styling */
 .markdown-body ul { @apply my-5 list-disc space-y-2 pl-6; }
 .markdown-body ol { @apply my-5 list-decimal space-y-2 pl-6; }
-.markdown-body li::marker { color: var(--muted-foreground); }
+.markdown-body li::marker { color: var(--muted-foreground); } /* dims just the bullet/number, not the list text itself */
 
+
+
+
+
+
+
+
+/*
+   5a. Blockquotes and code (inline + block)
+ -- */
 /* A single accent edge gives quoted context hierarchy without turning it into a separate card. */
 .markdown-body blockquote { @apply my-6 border-l-2 border-primary/50 pl-5 text-muted-foreground; }
-.markdown-body blockquote p { @apply my-0; }
-.markdown-body code:not(pre code) { @apply rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-accent-foreground; }
-.markdown-body pre { @apply my-6 overflow-x-auto rounded-xl border border-white/10 bg-[#050505] px-5 py-4 shadow-[0_18px_50px_rgba(0,0,0,0.35)]; }
-.markdown-body pre code { @apply font-mono text-[0.82rem] leading-6; }
-/* Light row rules preserve scanability while avoiding the density of a spreadsheet grid. */
+.markdown-body blockquote p { @apply my-0; } /* cancels the paragraph's own margin so quoted text doesn't get extra spacing inside the blockquote */
+.markdown-body code:not(pre code) { @apply rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-accent-foreground; } /* :not(pre code) targets INLINE code only — text wrapped in single backticks — so this rule doesn't fight with the fenced-code-block styling below */
+.markdown-body pre { @apply my-6 overflow-x-auto rounded-xl border border-white/10 bg-[#050505] px-5 py-4 shadow-[0_18px_50px_rgba(0,0,0,0.35)]; } /* fenced code blocks get their own near-black surface, distinct from the page background, plus a soft shadow to lift them visually */
+.markdown-body pre code { @apply font-mono text-[0.82rem] leading-6; } /* code inside a block doesn't need the bg-muted pill styling above — the <pre> already provides the container */
+
+
+
+
+
+
+
+
+/*
+   5b. Tables
+   */
 .markdown-body table { @apply my-7 w-full border-collapse text-left text-sm; }
 .markdown-body thead { @apply border-b border-border; }
 .markdown-body th { @apply px-3 py-2 font-semibold text-foreground; }
-.markdown-body td { @apply border-b border-border/70 px-3 py-2.5 text-muted-foreground; }
-.markdown-body th:first-child, .markdown-body td:first-child { @apply pl-0; }
+.markdown-body td { @apply border-b border-border/70 px-3 py-2.5 text-muted-foreground; } /* data cells are dimmer than headers — reinforces which row is the label vs. the content */
+.markdown-body th:first-child, .markdown-body td:first-child { @apply pl-0; } /* removes left padding on the first column so the table aligns with surrounding paragraph text instead of looking indented */
 .markdown-body th:last-child, .markdown-body td:last-child { @apply pr-0; }
 .markdown-body hr { @apply my-8 border-border; }
-.markdown-body img { @apply max-w-full rounded-lg; }
+.markdown-body img { @apply max-w-full rounded-lg; } /* max-w-full prevents images from overflowing their container on narrow screens */
 
-/* Neutral syntax colors keep code readable in the Vercel-style monochrome system. */
-/* Notion-style multi-hue syntax highlighting, replaces the old grayscale set */
-.hljs-comment, .hljs-quote { color: #6b7280; }
-.hljs-keyword, .hljs-selector-tag, .hljs-literal { color: #f2777a; font-weight: 600; }
-.hljs-string, .hljs-attr, .hljs-template-variable { color: #8fd19e; }
-.hljs-title, .hljs-section, .hljs-name { color: #7dade0; font-weight: 600; }
-.hljs-number, .hljs-built_in { color: #c9a0f5; }
 
-:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+
+
+
+
+/*
+   6. SYNTAX HIGHLIGHTING (rehype-highlight token colors)
+   Each rule targets one category of code token. Grouped
+   deliberately into 4 hues + one gray, rather than a unique
+   color per token type — enough to visually separate keywords
+   from strings from names at a glance, without turning code
+   blocks into a rainbow.
+   */
+.hljs-comment, .hljs-quote { color: #6b7280; }                                  /* muted slate — comments should read as background info, not compete with real code */
+.hljs-keyword, .hljs-selector-tag, .hljs-literal { color: #f2777a; font-weight: 600; } /* soft coral-red — language keywords (function, const, if, return) */
+.hljs-string, .hljs-attr, .hljs-template-variable { color: #8fd19e; }           /* soft green — the conventional "this is quoted text" color in most editors */
+.hljs-title, .hljs-section, .hljs-name { color: #7dade0; font-weight: 600; }    /* soft blue — function/class names, separates "what's being called" from the rest */
+.hljs-number, .hljs-built_in { color: #c9a0f5; }                                /* soft lavender — numbers and built-ins, the least visually loud category */
+
+
+
+
+
+
+/*
+   7. ACCESSIBILITY
+   */
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; } /* :focus-visible (not plain :focus) shows the ring for keyboard navigation but not for mouse clicks — avoids an outline flashing on every button click */
 
 @media (prefers-reduced-motion: reduce) {
+  /* Respects the OS-level "reduce motion" accessibility setting —
+     collapses all animation/transition durations to near-zero
+     instead of disabling them outright (some scripts rely on a
+     transition's `end` event firing, so 0.01ms is safer than 0). */
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
