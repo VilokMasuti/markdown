@@ -2,8 +2,8 @@
 
 A browser-only Markdown viewer built for the Frontend Developer take-home assignment. Upload a `.md` file, get a polished, accurately rendered document, and copy it out as rich HTML, plain text, or Markdown — formatting intact, even when pasted into Word or Google Docs.
 
-**Live app:** _ _
-**Repo:** _ _
+**Live app:** _https://markdown-gold.vercel.app_
+**Repo:** _https://github.com/VilokMasuti/markdown_
 
 ---
 
