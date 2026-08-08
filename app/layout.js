@@ -1,7 +1,7 @@
 import { LenisProvider } from '@/components/lens/LenisProvider';
 import { Inter, JetBrains_Mono } from "next/font/google";
 import './globals.css';
-import { Analytics } from '@vercel/analytics/next';
+import { Analytics } from "@vercel/analytics/next"
 export const metadata = {
   title: 'Markdown Viewer',
   description: 'A focused reading space for technical Markdown documents.',
